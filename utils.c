@@ -412,6 +412,12 @@ int VC1CreateNALSeqHeader(unsigned char* pHeader, int* pHeaderLen,
 {
   int nHeaderLen;
   unsigned char temp[4]={0x00,0x00,0x01,0x0D};
+
+  if (nCodecSize < 1) {
+    *pHeaderLen = 0;
+    return 0;
+  }
+
   nHeaderLen =nCodecSize -1;
   if((4+nHeaderLen)>nMaxHeader)
   {
