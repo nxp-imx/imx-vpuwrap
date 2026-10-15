@@ -71,7 +71,8 @@ int VpuConvertAvccHeader(unsigned char* pCodecData, unsigned int nSize, unsigned
   unsigned char* pDes;
   unsigned char* pSPS, *pPPS;
   int spsSize,ppsSize;
-  int numPPS, outSize=0;
+  int numPPS;
+  size_t outSize = 0;
   unsigned char* pTemp=NULL;
   int tempBufSize=0;
   /* [0]: version */
@@ -111,6 +112,9 @@ int VpuConvertAvccHeader(unsigned char* pCodecData, unsigned int nSize, unsigned
   pDes[0]=pDes[1]=pDes[2]=0; /*fill start code*/
   pDes[3]=0x1;
   pDes+=4;
+  if (spsSize > (unsigned int)(pCodecData + nSize - pSPS)) {
+    goto corrupt_header;
+  }
   vpu_memcpy(pDes,pSPS,spsSize); /*fill sps*/
   pDes+=spsSize;
   outSize+=4+spsSize;
@@ -133,6 +137,9 @@ int VpuConvertAvccHeader(unsigned char* pCodecData, unsigned int nSize, unsigned
     pDes[0]=pDes[1]=pDes[2]=0; /*fill start code*/
     pDes[3]=0x1;
     pDes+=4;
+    if (ppsSize > (unsigned int)(pCodecData + nSize - pPPS)) {
+      goto corrupt_header;
+    }
     vpu_memcpy(pDes,pPPS,ppsSize); /*fill pps*/
     pDes+=ppsSize;
     numPPS--;
